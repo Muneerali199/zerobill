@@ -27,7 +27,7 @@ npx ossvault check
 | `npx ossvault pull <slugs...>` | Generate stack files for Docker tool slugs; desktop/CLI-only slugs print native install commands without touching stack files. |
 | `npx ossvault stack <preset>` | Generate a pre-wired preset and start it with `docker compose up -d`. |
 | `npx ossvault stack --list` | List all presets. |
-| `npx ossvault serve` | Start the Local Engine on `http://localhost:4545` for **Run on Localhost** on ossvault.xyz. Prints a pairing link and token; keep the terminal open while you use the site. |
+| `npx ossvault serve` | Start the Local Engine on `http://localhost:4545` for **Run in Browser** on ossvault.xyz. Prints a pairing link and token; keep the terminal open while you use the site. |
 
 ### Examples
 
@@ -47,7 +47,7 @@ npx ossvault init --paid cursor-pro,postman,linear --force
 npx ossvault serve
 ```
 
-### Local Engine (Run on Localhost)
+### Local Engine (Run in Browser)
 
 Run open-source tools from ossvault.xyz with one click on your own laptop:
 
@@ -59,11 +59,15 @@ npx ossvault serve
 - Opens the pairing link in your browser, or paste the printed token into the
   **Local Engine** badge on ossvault.xyz. All open ossvault.xyz tabs pair
   automatically for that browser session.
-- Docker-ready tools show **Run on Localhost**: it validates the catalog
-  snippet, picks free ports, starts the container, streams progress, and opens
-  the app. **Stop** removes that container.
-- Browser-native tools (Excalidraw, draw.io, PairDrop) show **Open in Browser**
-  and do not need Docker or the local engine.
+- Docker-ready tools show **Run in Browser**: clicking it immediately opens a
+  live streaming setup tab (download, container start and readiness progress),
+  then renders the app at `localhost` in that tab automatically. The page also
+  shows a live progress/log overlay, and **Stop** removes the container.
+- Docker-ready tools include Excalidraw, draw.io, PairDrop, Hoppscotch, Element,
+  LibreTranslate and LanguageTool — the open-source app is started locally and
+  opened on `localhost`, never on a third-party hosted website. Tools without a
+  one-click Docker image show **Open Website** with install/setup steps, and
+  **Add to my stack** sits beside every action.
 - Requests are validated (`127.0.0.1` only, allowed origins, pairing token,
   catalog-only snippets; host mounts, privileged mode and Docker socket mounts
   are blocked). The engine stops with `Ctrl+C`; running apps keep running until

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Check, Copy, Plus } from "lucide-react";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
 import type { HardwareProfile, OssTool } from "@/types/tool";
 import { cn, getHardwareStatus, getLicenseMeta } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
@@ -32,6 +32,14 @@ export function ToolCard({
       category: tool.category,
       source,
     });
+  };
+
+  const handleToggleStack = () => {
+    trackEvent("toggle_stack_tool", {
+      tool: tool.slug,
+      added: !inStack,
+    });
+    onToggleStack(tool);
   };
 
   const handleCopy = async (e: React.MouseEvent) => {
@@ -99,29 +107,6 @@ export function ToolCard({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            trackEvent("toggle_stack_tool", {
-              tool: tool.slug,
-              added: !inStack,
-            });
-            onToggleStack(tool);
-          }}
-          aria-label={
-            inStack ? `${tool.name} in stack` : `Add ${tool.name} to stack`
-          }
-          title={inStack ? "In your stack" : "Add to stack"}
-          className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-all duration-300 active:scale-95 sm:h-9 sm:w-9",
-            inStack
-              ? "border-[#FACC15] bg-[#FACC15] text-[#08080a]"
-              : "border-white/[0.1] bg-white/[0.03] text-[#A1A1AA] hover:border-[#FACC15]/60 hover:text-white"
-          )}
-        >
-          {inStack ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-        </button>
       </div>
 
       <p className="mt-3 truncate font-mono text-[11px] text-[#8F8F98]">
@@ -159,7 +144,10 @@ export function ToolCard({
         slug={tool.slug}
         name={tool.name}
         hasDocker={Boolean(tool.dockerServiceSnippet)}
+        websiteUrl={tool.websiteUrl || tool.githubUrl}
         variant="card"
+        inStack={inStack}
+        onToggleStack={handleToggleStack}
       />
 
       <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-3">

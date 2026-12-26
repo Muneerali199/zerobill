@@ -76,7 +76,7 @@ export const metadata: Metadata = {
     creator: "@Muneerali199",
     title: "OssVault — Kill the Student SaaS Tax",
     description:
-      "408 verified open-source tools, 104 Docker snippets, hardware match and 1-click stack export. Free forever.",
+      "408 verified open-source tools, 107 Docker snippets, hardware match and 1-click stack export. Free forever.",
   },
 };
 

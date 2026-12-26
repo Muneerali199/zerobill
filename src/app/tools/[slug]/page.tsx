@@ -37,7 +37,7 @@ import {
 import { formatInr, formatStars } from "@/lib/utils";
 import { JsonLd } from "@/components/JsonLd";
 import { Navbar } from "@/components/Navbar";
-import { ToolLocalActions } from "@/components/ToolLocalActions";
+import { ToolPageLocalActions } from "@/components/ToolPageLocalActions";
 import { Footer } from "@/components/Footer";
 import {
   Breadcrumbs,
@@ -280,11 +280,11 @@ export default async function ToolPage({ params }: PageProps) {
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
-              <ToolLocalActions
+              <ToolPageLocalActions
                 slug={tool.slug}
                 name={tool.name}
                 hasDocker={Boolean(tool.dockerServiceSnippet)}
-                variant="page"
+                websiteUrl={tool.websiteUrl || tool.githubUrl}
               />
             </div>
           </div>

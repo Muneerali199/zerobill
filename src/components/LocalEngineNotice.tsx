@@ -42,7 +42,7 @@ export function LocalEngineNotice() {
 
   return (
     <aside
-      aria-label="New feature: Run on Localhost"
+      aria-label="New feature: Run in Browser"
       className="fixed top-[76px] right-3 z-30 w-[calc(100%-24px)] max-w-[360px] rounded-2xl border border-[#FACC15]/30 bg-[#101013]/95 p-4 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:top-[88px] sm:right-6"
     >
       <div className="flex items-start gap-3">
@@ -76,10 +76,10 @@ export function LocalEngineNotice() {
             </code>
             , then press{" "}
             <span className="font-medium text-[#E4E4E7]">
-              Run on Localhost
+              Run in Browser
             </span>{" "}
-            on any Docker-ready tool. No signup; everything runs privately on
-            your PC.
+            on any Docker-ready tool to stream the local setup and open the app
+            in a new tab. No signup; everything runs privately on your PC.
           </p>
 
           <div className="mt-3 flex items-center gap-2">

@@ -25,10 +25,14 @@ import type {
   LocalEnginePing,
   LocalEngineRunEvent,
   LocalEngineStatus,
+  RunExperience,
+  RunPhase,
   ToolRunState,
 } from "@/lib/local-engine";
+import { buildRunTabHtml } from "@/lib/run-tab";
 import { LocalEngineDialog } from "@/components/LocalEngineDialog";
 import { LocalEngineNotice } from "@/components/LocalEngineNotice";
+import { RunInBrowserOverlay } from "@/components/RunInBrowserOverlay";
 
 const PING_INTERVAL_MS = 5000;
 const PING_TIMEOUT_MS = 2500;
@@ -53,6 +57,8 @@ export interface LocalEngineContextValue {
   authError: string | null;
   pairingBusy: boolean;
   runTool: (tool: { slug: string; name: string }) => Promise<void>;
+  runExperience: RunExperience | null;
+  dismissRunExperience: () => void;
   stopTool: (toolId: string) => Promise<void>;
   pairWithToken: (token: string) => Promise<boolean>;
   refresh: () => Promise<void>;
@@ -113,6 +119,12 @@ export function LocalEngineProvider({ children }: { children: ReactNode }) {
   const [toolStates, setToolStates] = useState<
     Record<string, ToolRunState>
   >({});
+  const [runExperience, setRunExperience] = useState<RunExperience | null>(
+    null
+  );
+  const dismissRunExperience = useCallback(() => {
+    setRunExperience(null);
+  }, []);
 
   const tokenRef = useRef<string | null>(null);
   const syncChannelRef = useRef<BroadcastChannel | null>(null);
@@ -410,34 +422,115 @@ export function LocalEngineProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      const startedAt = Date.now();
       let popup: Window | null = null;
       try {
         popup = window.open("", "_blank");
         if (popup) {
-          popup.document.title = `Starting ${tool.name}…`;
-          const message = popup.document.createElement("p");
-          message.textContent = `Starting ${tool.name} on localhost… This tab will open the app when it is ready.`;
-          popup.document.body.style.cssText =
-            "margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#08080a;color:#fafafa;font:14px/1.6 system-ui,sans-serif;text-align:center";
-          popup.document.body.appendChild(message);
-          popup.opener = null;
+          popup.document.open();
+          popup.document.write(buildRunTabHtml({ slug, name: tool.name }));
+          popup.document.close();
+          try {
+            popup.opener = null;
+          } catch {
+            // Ignore opener clearing failures.
+          }
         }
       } catch {
         popup = null;
       }
 
-      let navigated = false;
-      const closePopup = () => {
-        if (!navigated && popup && !popup.closed) {
-          try {
-            popup.close();
-          } catch {
-            // Ignore popup close failures.
+      const popupOpened = popup !== null;
+      const popupBlocked = !popupOpened;
+      let popupUsable = popupOpened;
+
+      type PopupRunPayload = {
+        type: "status" | "log" | "done" | "error";
+        phase?: RunPhase;
+        progress?: number;
+        message?: string;
+        url?: string;
+        port?: number;
+        name?: string;
+      };
+      const pushToPopup = (payload: PopupRunPayload) => {
+        if (!popup || !popupUsable || popup.closed) return;
+        try {
+          const popupWindow = popup as Window & {
+            __ossvaultRun?: (event: PopupRunPayload) => void;
+          };
+          if (typeof popupWindow.__ossvaultRun === "function") {
+            popupWindow.__ossvaultRun(payload);
+            return;
           }
+        } catch {
+          // Fall through to postMessage.
+        }
+        try {
+          popup.postMessage({ __ossvaultRun: payload }, "*");
+        } catch {
+          popupUsable = false;
         }
       };
 
+      let phase: RunPhase = "prepare";
+      let progress = 8;
+      let phaseLogCount = 0;
+      let streamLogs: string[] = [
+        `$ npx ossvault run ${slug}`,
+        `→ booting ${tool.name} locally with Docker`,
+      ];
+
+      const syncExperience = (patch: Partial<RunExperience>) => {
+        setRunExperience((prev) => {
+          if (!prev || prev.slug !== slug || prev.startedAt !== startedAt) {
+            return prev;
+          }
+          return { ...prev, ...patch, logs: streamLogs };
+        });
+      };
+
+      const addExperienceLog = (line: string) => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        streamLogs = [...streamLogs, trimmed].slice(-140);
+      };
+
+      const progressFor = (phaseNow: RunPhase, logCount: number): number => {
+        if (phaseNow === "prepare") return Math.min(26, 10 + logCount * 2);
+        if (phaseNow === "pull") return Math.min(74, 34 + logCount * 1.7);
+        if (phaseNow === "wait") return Math.min(94, 78 + logCount * 1.3);
+        return 100;
+      };
+
+      const switchPhase = (next: RunPhase, message?: string) => {
+        if (next !== phase) {
+          phase = next;
+          phaseLogCount = 0;
+        }
+        progress = Math.max(progress, progressFor(phase, phaseLogCount));
+        if (message) addExperienceLog(message);
+        syncExperience({ phase, progress });
+        pushToPopup({
+          type: "status",
+          phase,
+          progress,
+          message,
+        });
+      };
+
       activeRunsRef.current.add(slug);
+      setRunExperience({
+        slug,
+        name: tool.name,
+        status: "starting",
+        phase,
+        progress,
+        logs: streamLogs,
+        startedAt,
+        popupBlocked,
+        popupOpened,
+      });
       setToolStates((prev) => ({
         ...prev,
         [slug]: {
@@ -501,12 +594,34 @@ export function LocalEngineProvider({ children }: { children: ReactNode }) {
           if (event.type === "status" || event.type === "log") {
             const message =
               typeof event.message === "string" ? event.message.trim() : "";
-            if (!message) return;
-            setToolStates((prev) => {
-              const cur = prev[slug];
-              if (!cur || cur.status !== "starting") return prev;
-              return { ...prev, [slug]: { ...cur, log: message } };
-            });
+            if (event.type === "status") {
+              const nextPhase: RunPhase =
+                event.phase === "pull" ||
+                event.phase === "wait" ||
+                event.phase === "running" ||
+                event.phase === "prepare"
+                  ? event.phase
+                  : phase;
+              switchPhase(nextPhase, message || undefined);
+            } else if (message) {
+              phaseLogCount += 1;
+              progress = Math.max(progress, progressFor(phase, phaseLogCount));
+              addExperienceLog(message);
+              syncExperience({ progress });
+              pushToPopup({
+                type: "log",
+                phase,
+                progress,
+                message,
+              });
+            }
+            if (message) {
+              setToolStates((prev) => {
+                const cur = prev[slug];
+                if (!cur || cur.status !== "starting") return prev;
+                return { ...prev, [slug]: { ...cur, log: message } };
+              });
+            }
             return;
           }
           if (event.type === "error") {
@@ -540,6 +655,9 @@ export function LocalEngineProvider({ children }: { children: ReactNode }) {
               return;
             }
             app = doneApp;
+            progress = 100;
+            phase = "running";
+            addExperienceLog(`✓ ${doneApp.name} is live at ${doneApp.url}`);
             setToolStates((prev) => ({
               ...prev,
               [slug]: {
@@ -549,19 +667,21 @@ export function LocalEngineProvider({ children }: { children: ReactNode }) {
                 log: `Running at ${doneApp.url}`,
               },
             }));
-            if (popup && !popup.closed) {
-              navigated = true;
-              try {
-                popup.opener = null;
-                popup.location.href = doneApp.url;
-              } catch {
-                try {
-                  popup.location.replace(doneApp.url);
-                } catch {
-                  // The running link remains available on the card.
-                }
-              }
-            }
+            syncExperience({
+              status: "success",
+              phase: "running",
+              progress: 100,
+              url: doneApp.url,
+              port: doneApp.port,
+            });
+            pushToPopup({
+              type: "done",
+              name: doneApp.name,
+              url: doneApp.url,
+              port: doneApp.port,
+              progress: 100,
+              phase: "running",
+            });
           }
         };
 
@@ -573,11 +693,11 @@ export function LocalEngineProvider({ children }: { children: ReactNode }) {
           );
         }
       } catch (error) {
-        closePopup();
         const message =
           error instanceof Error && error.message
             ? error.message
             : "Could not start the tool on your laptop.";
+        addExperienceLog(`✗ ${message}`);
         setToolStates((prev) => ({
           ...prev,
           [slug]: {
@@ -586,6 +706,17 @@ export function LocalEngineProvider({ children }: { children: ReactNode }) {
             error: message,
           },
         }));
+        syncExperience({
+          status: "error",
+          error: message,
+          progress: Math.max(progress, 8),
+        });
+        pushToPopup({
+          type: "error",
+          message,
+          progress: Math.max(progress, 8),
+          phase,
+        });
       } finally {
         activeRunsRef.current.delete(slug);
       }
@@ -676,6 +807,8 @@ export function LocalEngineProvider({ children }: { children: ReactNode }) {
       authError,
       pairingBusy,
       runTool,
+      runExperience,
+      dismissRunExperience,
       stopTool,
       pairWithToken,
       refresh,
@@ -691,6 +824,8 @@ export function LocalEngineProvider({ children }: { children: ReactNode }) {
       authError,
       pairingBusy,
       runTool,
+      runExperience,
+      dismissRunExperience,
       stopTool,
       pairWithToken,
       refresh,
@@ -716,6 +851,11 @@ export function LocalEngineProvider({ children }: { children: ReactNode }) {
           onDisconnect={disconnect}
         />
       )}
+      <RunInBrowserOverlay
+        session={runExperience}
+        onClose={dismissRunExperience}
+        onRetry={(tool) => void runTool(tool)}
+      />
     </LocalEngineContext.Provider>
   );
 }

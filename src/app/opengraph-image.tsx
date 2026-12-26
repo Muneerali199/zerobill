@@ -57,7 +57,7 @@ export default function OpengraphImage() {
               color: "#FACC15",
             }}
           >
-            408 tools · 104 Docker snippets
+            408 tools · 107 Docker snippets
           </div>
         </div>
 

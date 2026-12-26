@@ -7,21 +7,6 @@ export const ENGINE_TOKEN_STORAGE_KEY = "ossvault.localEngine.token";
 
 export const PAIRING_TOKEN_PATTERN = /^[A-Za-z0-9_-]{8,256}$/;
 
-export interface BrowserNativeTool {
-  url: string;
-  label: string;
-}
-
-export const BROWSER_NATIVE_TOOLS: Record<string, BrowserNativeTool> = {
-  excalidraw: { url: "https://excalidraw.com/", label: "Open Excalidraw" },
-  drawio: { url: "https://app.diagrams.net/", label: "Open draw.io" },
-  pairdrop: { url: "https://pairdrop.net/", label: "Open PairDrop" },
-};
-
-export function getBrowserNativeTool(slug: string): BrowserNativeTool | null {
-  return BROWSER_NATIVE_TOOLS[slug] ?? null;
-}
-
 export type LocalEngineStatus =
   | "checking"
   | "connected"
@@ -56,6 +41,23 @@ export interface ToolRunState {
   log?: string;
   error?: string;
   name?: string;
+}
+
+export type RunPhase = "prepare" | "pull" | "wait" | "running";
+
+export interface RunExperience {
+  slug: string;
+  name: string;
+  status: "starting" | "success" | "error";
+  phase: RunPhase;
+  progress: number;
+  logs: string[];
+  startedAt: number;
+  url?: string;
+  port?: number;
+  error?: string;
+  popupBlocked: boolean;
+  popupOpened: boolean;
 }
 
 export type LocalEngineRunEvent =

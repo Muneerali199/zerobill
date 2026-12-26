@@ -270,10 +270,11 @@ export function LocalEngineDialog({
                   <span>
                     Click{" "}
                     <span className="font-medium text-white">
-                      Run on Localhost
+                      Run in Browser
                     </span>{" "}
-                    on any Docker-ready tool. Browser-native tools open
-                    instantly without Docker.
+                    on any Docker-ready tool: it streams the local setup and
+                    opens the live open-source app in a new tab. Tools without
+                    a one-click image show Open Website with setup steps.
                   </span>
                 </li>
               </ol>
@@ -438,8 +439,9 @@ export function LocalEngineDialog({
                     className="mt-0.5 h-3.5 w-3.5 shrink-0"
                     aria-hidden="true"
                   />
-                  Docker Desktop is not running. Browser-native tools still open
-                  instantly; start Docker to run Docker-based tools locally.
+                  Docker Desktop is not running. Start Docker to run Docker-based
+                  tools locally; tools without a local container show Open Website
+                  with setup steps.
                 </p>
               )}
 
@@ -492,9 +494,9 @@ export function LocalEngineDialog({
                     </p>
                     <p className="mt-1 text-[11.5px] leading-relaxed text-[#8F8F98]">
                       Pick any Docker-ready tool and press{" "}
-                      <span className="text-[#D4D4D8]">Run on Localhost</span>.
-                      One click starts it, opens it, and frees RAM when you
-                      stop.
+                      <span className="text-[#D4D4D8]">Run in Browser</span>.
+                      It streams the local setup, opens the app in a new tab,
+                      and frees RAM when you stop.
                     </p>
                   </div>
                 ) : (

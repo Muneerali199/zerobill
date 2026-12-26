@@ -423,7 +423,18 @@ export const OSS_MORE_TOOLS: OssTool[] = [
     testedHardware: ["Free public API", "4GB VPS"],
     selfHostCostNote: "\u20b90 self-hosted",
     installCommand: "docker run -d -p 8010:8010 erikvl87/languagetool",
-    englishSetupSteps: ["Run the LanguageTool server container.", "Point the browser extension or editor at localhost:8010."],
+    englishSetupSteps: [
+      "Click Run in Browser or start the LanguageTool container; it serves the open-source grammar engine locally on port 8010.",
+      "Point the browser extension or editor at http://localhost:8010 and test a sentence with spelling or grammar errors.",
+    ],
+    dockerServiceName: "languagetool",
+    dockerPort: 8010,
+    dockerServiceSnippet: `  languagetool:
+    image: erikvl87/languagetool:latest
+    container_name: zb-languagetool
+    restart: unless-stopped
+    ports:
+      - "8010:8010"`,
   },
   {
     slug: "joplin",
@@ -618,8 +629,19 @@ export const OSS_MORE_TOOLS: OssTool[] = [
     hardwareLabel: "4GB OK",
     testedHardware: ["MacBook Air M1 / 8GB", "Windows i5 / 8GB"],
     selfHostCostNote: "\u20b90 \u2014 runs offline",
-    installCommand: "brew install --cask drawio",
-    englishSetupSteps: ["Install the desktop app or run the Docker server.", "Drag shapes, connect them and export SVG, PNG or PDF."],
+    installCommand: "docker run --rm -p 8080:8080 jgraph/drawio:latest",
+    englishSetupSteps: [
+      "Click Run in Browser or start the official container, then open http://localhost:8080 — the open-source draw.io server runs locally.",
+      "Drag shapes, connect them and export SVG, PNG or PDF; no external website account is needed.",
+    ],
+    dockerServiceName: "drawio",
+    dockerPort: 8080,
+    dockerServiceSnippet: `  drawio:
+    image: jgraph/drawio:latest
+    container_name: zb-drawio
+    restart: unless-stopped
+    ports:
+      - "8080:8080"`,
   },
   {
     slug: "matomo",

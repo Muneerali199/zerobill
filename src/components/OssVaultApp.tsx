@@ -30,6 +30,7 @@ import {
   getOssBySlug,
 } from "@/data/tools";
 import { cn, formatInr, matchesHardware } from "@/lib/utils";
+import { readExtraStack, writeExtraStack } from "@/lib/stack";
 import { Navbar } from "./Navbar";
 import { Hero } from "./Hero";
 import { Footer } from "./Footer";
@@ -71,6 +72,7 @@ export function OssVaultApp() {
   );
   const [customSwapMap, setCustomSwapMap] = useState<Record<string, string>>({});
   const [extraOssSlugs, setExtraOssSlugs] = useState<string[]>([]);
+  const [stackHydrated, setStackHydrated] = useState(false);
   const [showAllPaidPills, setShowAllPaidPills] = useState(false);
 
   const [activeFilter, setActiveFilter] = useState<DirectoryFilter>("all");
@@ -96,6 +98,16 @@ export function OssVaultApp() {
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
   }, [activeFilter, hideIncompatible, inlineQuery, hardwareProfile]);
+
+  useEffect(() => {
+    setExtraOssSlugs(readExtraStack());
+    setStackHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!stackHydrated) return;
+    writeExtraStack(extraOssSlugs);
+  }, [extraOssSlugs, stackHydrated]);
 
   const receiptItems = useMemo(() => {
     return selectedPaidSlugs
@@ -428,8 +440,9 @@ export function OssVaultApp() {
                   <span className="zb-serif text-[#FACC15]">zero licence fees.</span>
                 </h2>
                 <p className="mt-3 text-[15px] leading-relaxed text-[#A1A1AA]">
-                  Every tool is checked for license, RAM need and setup steps. Click
-                  any card for details, or copy the install command on hover.
+                  Every tool is checked for license, RAM need and setup steps. Run it
+                  in your browser or on localhost, open the official site, and add it
+                  to your stack in one click.
                 </p>
               </div>
 

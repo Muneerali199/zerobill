@@ -15,7 +15,7 @@ A free, license-aware, hardware-matched directory of <strong>408 open-source too
 </p>
 
 <p>
-  <a href="https://ossvault.xyz/tools"><img src="https://img.shields.io/badge/DOCKER_SNIPPETS-104-4ADE80?style=for-the-badge&amp;labelColor=08080A" alt="104 Docker snippets" /></a>
+  <a href="https://ossvault.xyz/tools"><img src="https://img.shields.io/badge/DOCKER_SNIPPETS-107-4ADE80?style=for-the-badge&amp;labelColor=08080A" alt="107 Docker snippets" /></a>
   <a href="https://ossvault.xyz/llms.txt"><img src="https://img.shields.io/badge/AI_READY-llms.txt-4ADE80?style=for-the-badge&amp;labelColor=08080A" alt="llms.txt" /></a>
   <a href="https://github.com/Muneerali199/ossvault/stargazers"><img src="https://img.shields.io/github/stars/Muneerali199/ossvault?style=for-the-badge&amp;logo=github&amp;labelColor=08080A&amp;color=FACC15" alt="GitHub stars" /></a>
   <a href="https://www.producthunt.com/posts/ossvault"><img src="https://img.shields.io/badge/PRODUCT_HUNT-LIVE-FACC15?style=for-the-badge&amp;logo=producthunt&amp;logoColor=08080A&amp;labelColor=08080A" alt="Product Hunt" /></a>
@@ -43,13 +43,13 @@ OssVault is the anti-subscription starter pack for students and indie developers
 
 - **License honesty first** — every tool is labeled **True OSS**, **Copyleft**, or **Source-available**. No open-washing.
 - **Hardware match** — minimum RAM, GPU need, Apple Silicon support and tested devices. **394 tools fit an 8GB RAM laptop with no GPU.**
-- **Setup that actually works** — install command, plain-English steps and **104 ready Docker Compose snippets**.
+- **Setup that actually works** — install command, plain-English steps and **107 ready Docker Compose snippets**.
 - **Money math** — paid cost in INR and USD, estimated monthly/yearly savings and honest self-host cost notes.
 - **Built to be cited** — static pages, JSON-LD, dynamic OG images, `/llms.txt` and `/llms-full.txt` for AI search.
 
 | Tools | Paid apps swapped | Categories | Docker snippets | 8GB-ready | True OSS | China OSS gems |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **408** | **112** | **19** | **104** | **394** | **223** | **25** |
+| **408** | **112** | **19** | **107** | **394** | **223** | **25** |
 
 ---
 
@@ -202,7 +202,7 @@ npx ossvault serve
 | `npx ossvault init` | Interactive paid-app checklist. Writes `docker-compose.yml`, `.env.example` and `README.md` in the current folder. |
 | `npx ossvault pull <slugs...>` | Generates stack files for exact tool slugs. The website receipt shows the same command. |
 | `npx ossvault stack <preset>` | Generates and starts a pre-wired preset (`ai-8gb`, `fullstack`, `automation`, `selfhost-core`, `student-8gb`). |
-| `npx ossvault serve` | Starts the Local Engine on `localhost:4545`: pairs with ossvault.xyz in one click and enables **Run on Localhost** for Docker-ready tools, with streamed logs and **Stop**. Browser-native tools open in a new tab without Docker. |
+| `npx ossvault serve` | Starts the Local Engine on `localhost:4545`: pairs with ossvault.xyz in one click and enables **Run in Browser** for Docker-ready tools: it streams the setup, starts the open-source app locally and opens it automatically in a new browser tab, with live progress and **Stop**. Tools without a one-click Docker image show **Open Website**/setup steps, and **Add to my stack** sits beside every action. |
 
 The CLI reads live data from `/api/cli/catalog`, so new catalog tools reach users without a new npm release. Source code lives in [`cli/`](cli/README.md). `npx ossvault serve` runs a private local bridge on `127.0.0.1:4545`; the site pairs with a one-time terminal token, validates catalog snippets only, blocks unsafe host mounts/privileged containers, and uses a clean Docker config with an anonymous credential helper so pulls do not trigger keychain/password popups. In Chrome/Edge, allow local network access when the browser asks so `https://ossvault.xyz` can reach the loopback engine (one-time browser permission; nothing is exposed to the internet).
 
@@ -418,7 +418,7 @@ No signup, no paywall, no upsell. Every track is a curated sequence of free reso
 | **License honesty** | True OSS (MIT, Apache, BSD), Copyleft (AGPL, GPL, MPL) or Source-available — with the real license string, tier and an honest note. Source-available tools are never called permissive open source. |
 | **GitHub truth** | Repository link, stars, open issues and last commit date, refreshed by the sync script so stale projects stand out. |
 | **Hardware fit** | Minimum RAM (4, 8, 16 or 32 GB), storage, GPU requirement, Apple Silicon support, tested hardware and a hardware label. Filter by 8GB RAM or GPU. |
-| **Working setup** | Install command, step-by-step English setup, plus a Docker Compose service snippet, port and env notes where an official image exists. |
+| **Working setup** | Install command, step-by-step English setup, plus a Docker Compose service snippet, port and env notes where an official image exists. Every tool exposes **Run in Browser** (streaming local setup → new tab on localhost) or **Open Website** next to **Add to my stack**. |
 | **Savings math** | Paid app cost in INR and USD, estimated monthly/yearly savings and a self-host cost note so the comparison stays honest. |
 | **Canonical pages** | Dedicated `/tools/<slug>` and `/alternatives/<slug>` pages with unique metadata, JSON-LD, FAQ and dynamic OG image. |
 

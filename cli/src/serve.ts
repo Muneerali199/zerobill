@@ -476,9 +476,19 @@ export async function runServe(flags: Flags): Promise<void> {
     offline: hasFlag(flags, "offline"),
     refresh: hasFlag(flags, "refresh"),
   });
-  const toolsBySlug = new Map<string, CliTool>(
+  let toolsBySlug = new Map<string, CliTool>(
     catalog.tools.map((tool) => [tool.slug, tool])
   );
+  const refreshTools = async (): Promise<void> => {
+    try {
+      const refreshed = await loadCatalog({ refresh: true });
+      toolsBySlug = new Map(
+        refreshed.catalog.tools.map((tool) => [tool.slug, tool])
+      );
+    } catch {
+      // Keep the current catalog if the refresh fails.
+    }
+  };
   const token = randomBytes(24).toString("base64url");
   const running = loadPersistedApps();
   const starting = new Set<string>();
@@ -657,7 +667,11 @@ export async function runServe(flags: Flags): Promise<void> {
       sendError(req, res, 400, "Provide a valid toolId from the OssVault catalog.");
       return;
     }
-    const tool = toolsBySlug.get(toolId);
+    let tool = toolsBySlug.get(toolId);
+    if (!tool) {
+      await refreshTools();
+      tool = toolsBySlug.get(toolId);
+    }
     if (!tool) {
       sendError(req, res, 404, `Unknown tool "${toolId}". Refresh the catalog and try again.`);
       return;

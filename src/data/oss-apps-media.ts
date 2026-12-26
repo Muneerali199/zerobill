@@ -129,9 +129,17 @@ export const APPS_MEDIA_OSS_TOOLS: OssTool[] = [
     selfHostCostNote: "₹0 web app or Docker",
     installCommand: "docker run --rm -dit --name excalidraw -p 5000:80 excalidraw/excalidraw:latest",
     englishSetupSteps: [
-      "Open excalidraw.com instantly or host internally on port 5000.",
-      "Export crisp SVG/PNG architecture diagrams straight into READMEs.",
+      "Click Run in Browser or start the official container, then open http://localhost:5000 — no external website needed.",
+      "Export crisp SVG/PNG architecture diagrams straight into READMEs; the container serves the open-source Excalidraw app locally.",
     ],
+    dockerServiceName: "excalidraw",
+    dockerPort: 5000,
+    dockerServiceSnippet: `  excalidraw:
+    image: excalidraw/excalidraw:latest
+    container_name: zb-excalidraw
+    restart: unless-stopped
+    ports:
+      - "5000:80"`,
   },
   {
     slug: "docmost",

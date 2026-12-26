@@ -10,7 +10,6 @@ import {
   GitBranch,
   Globe2,
   HardDrive,
-  Plus,
   ShieldCheck,
   Star,
   Terminal,
@@ -278,7 +277,10 @@ export function ToolDrawer({
             slug={tool.slug}
             name={tool.name}
             hasDocker={Boolean(tool.dockerServiceSnippet)}
+            websiteUrl={tool.websiteUrl || tool.githubUrl}
             variant="drawer"
+            inStack={inStack}
+            onToggleStack={() => onToggleStack(tool)}
           />
 
           {/* Setup steps */}
@@ -323,20 +325,18 @@ export function ToolDrawer({
 
         {/* Footer */}
         <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.07] bg-[#0C0C0F] px-5 py-4 sm:px-6">
-          <button
-            type="button"
-            onClick={() => onToggleStack(tool)}
-            className={cn(
-              "flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors sm:h-10",
-              inStack
-                ? "border border-[#FACC15]/40 bg-[#FACC15]/10 text-[#FACC15] hover:bg-[#FACC15]/15"
-                : "bg-[#FACC15] text-[#08080a] hover:bg-[#FDE047]"
-            )}
-          >
-            {inStack ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-            {inStack ? "In your stack" : "Add to my stack"}
-          </button>
-
+          {tool.websiteUrl && (
+            <a
+              href={tool.websiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.03] px-4 text-sm text-white transition-colors hover:bg-white/[0.07] sm:h-10"
+            >
+              <Globe2 className="h-3.5 w-3.5 text-[#8F8F98]" />
+              <span>Official site</span>
+              <ExternalLink className="h-3.5 w-3.5 text-[#8F8F98]" />
+            </a>
+          )}
           <a
             href={tool.githubUrl}
             target="_blank"

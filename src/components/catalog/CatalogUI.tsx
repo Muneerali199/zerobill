@@ -184,6 +184,7 @@ export function ToolListCard({
         slug={tool.slug}
         name={tool.name}
         hasDocker={Boolean(tool.dockerServiceSnippet)}
+        websiteUrl={tool.websiteUrl || tool.githubUrl}
         variant="list"
       />
 
